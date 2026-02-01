@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام التوصيل - أبو ناصر</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f2f2f2; text-align:center; }
+  header { background:#0066cc; color:white; padding:20px 10px; position:relative; text-align:center; }
+  header h2 { position:absolute; left:10px; top:20px; margin:0; font-size:20px; }
+  header h1 { font-size:32px; margin:0; }
+  nav { display:flex; flex-wrap:wrap; justify-content:center; background:#004d99; }
+  nav button { flex:1; min-width:100px; padding:15px; border:none; background:#004d99; color:white; font-size:16px; cursor:pointer; margin:1px; }
+  nav button:hover { background:#003366; }
+  section { padding:20px; display:none; text-align:center; }
+  table { width:100%; border-collapse: collapse; margin:10px auto; }
+  table, th, td { border:1px solid #ccc; }
+  th, td { padding:8px; text-align:center; }
+  input, select { padding:5px; margin:5px 0; width:90%; font-size:14px; text-align:center; }
+  .btn { padding:5px 10px; background:#0066cc; color:white; border:none; cursor:pointer; font-size:14px; margin:2px; }
+  .btn:hover { background:#004d99; }
+  .highlight { background:#ffcccc; }
+  .green { background:#ccffcc; }
+  .edit-btn, .save-btn { font-size:14px; padding:4px 8px; margin:2px; cursor:pointer; }
+  @media print { nav, .btn { display:none; } body { background:white; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h2>أبو ناصر</h2>
+  <h1>الرئيسية</h1>
+</header>
+
+<nav>
+  <button onclick="showSection('home')">الرئيسية</button>
+  <button onclick="showSection('workers')">العمال/السائقين</button>
+  <button onclick="showSection('vehicles')">المركبات</button>
+  <button onclick="showSection('orders')">الطلبات</button>
+  <button onclick="showSection('expenses')">المصروفات</button>
+  <button onclick="showSection('targets')">Target / Bonus</button>
+  <button onclick="showSection('backup')">نسخ احتياطي</button>
+</nav>
+
+<!-- الرئيسية -->
+<section id="home">
+  <h2>الرئيسية</h2>
+  <p>إجمالي الإيرادات: <span id="totalIncome">0</span> د.ك</p>
+  <p>إجمالي المصروفات: <span id="totalExpenses">0</span> د.ك</p>
+  <p>صافي الربح: <span id="netProfit">0</span> د.ك</p>
+  <p>عدد العمال/السائقين: <span id="totalWorkers">0</span></p>
+  <p>عدد المركبات: <span id="totalVehicles">0</span></p>
+  <p class="highlight" id="alerts"></p>
+</section>
+
+<!-- العمال/السائقين -->
+<section id="workers">
+  <h2>العمال/السائقين</h2>
+  <form id="workerForm">
+    <input type="text" id="workerName" placeholder="اسم العامل" required>
+    <input type="text" id="workerCard" placeholder="رقم البطاقة المدنية" required>
+    <input type="date" id="workerCardExpiry" required>
+    <input type="text" id="workerPassport" placeholder="رقم جواز السفر" required>
+    <input type="date" id="workerPassportExpiry" required>
+    <input type="text" id="workerLicense" placeholder="رخصة القيادة" required>
+    <input type="date" id="workerLicenseExpiry" required>
+    <input type="text" id="workerNationality" placeholder="الجنسية" required>
+    <input type="number" id="workerSalary" placeholder="الراتب/العمولة" required>
+    <button type="submit" class="btn">إضافة عامل</button>
+  </form>
+  <table id="workersTable">
+    <thead>
+      <tr>
+        <th>الاسم</th><th>البطاقة</th><th>انتهاء البطاقة</th><th>أيام متبقية البطاقة</th>
+        <th>جواز السفر</th><th>انتهاء الجواز</th><th>أيام متبقية الجواز</th>
+        <th>الرخصة</th><th>انتهاء الرخصة</th><th>أيام متبقية الرخصة</th>
+        <th>الجنسية</th><th>الراتب</th><th>تعديل</th><th>حذف</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<!-- المركبات -->
+<section id="vehicles">
+  <h2>المركبات</h2>
+  <form id="vehicleForm">
+    <input type="text" id="vehicleType" placeholder="نوع المركبة (سيارة/موتوسيكل)" required>
+    <input type="text" id="vehicleModel" placeholder="الموديل" required>
+    <input type="text" id="vehicleStatus" placeholder="الحالة" required>
+    <input type="text" id="vehicleCard" placeholder="رقم بطاقة المركبة" required>
+    <input type="number" id="vehicleCost" placeholder="تكلفة المركبة" required>
+    <input type="date" id="vehicleInstallment" required>
+    <button type="submit" class="btn">إضافة مركبة</button>
+  </form>
+  <table id="vehiclesTable">
+    <thead>
+      <tr>
+        <th>النوع</th><th>الموديل</th><th>الحالة</th><th>بطاقة المركبة</th><th>التكلفة</th>
+        <th>القسط القادم</th><th>أيام متبقية القسط</th><th>تعديل</th><th>حذف</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<!-- الطلبات -->
+<section id="orders">
+  <h2>الطلبات</h2>
+  <form id="orderForm">
+    <input type="number" id="orderNumber" placeholder="رقم الطلب" required>
+    <input type="date" id="orderDate" required>
+    <input type="text" id="orderWorker" placeholder="اسم السائق" required>
+    <input type="number" id="orderValue" placeholder="قيمة الطلب" required>
+    <select id="orderPayment">
+      <option value="كاش">كاش</option>
+      <option value="كي-نت">كي-نت</option>
+    </select>
+    <button type="submit" class="btn">إضافة طلب</button>
+  </form>
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>رقم الطلب</th><th>التاريخ</th><th>السائق</th><th>القيمة</th><th>طريقة الدفع</th><th>تعديل</th><th>حذف</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<!-- المصروفات -->
+<section id="expenses">
+  <h2>المصروفات</h2>
+  <form id="expenseForm">
+    <input type="text" id="expenseType" placeholder="نوع المصروف" required>
+    <input type="number" id="expenseAmount" placeholder="المبلغ" required>
+    <input type="date" id="expenseDate" required>
+    <button type="submit" class="btn">إضافة مصروف</button>
+  </form>
+  <table id="expensesTable">
+    <thead>
+      <tr>
+        <th>نوع المصروف</th><th>المبلغ</th><th>التاريخ</th><th>تعديل</th><th>حذف</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <button class="btn" onclick="window.print()">طباعة</button>
+</section>
+
+<!-- Target / Bonus -->
+<section id="targets">
+  <h2>Target / Bonus للسائقين</h2>
+  <p>يمكنك إضافة شروط العمولة داخليًا لاحقًا</p>
+  <table id="targetsTable">
+    <thead>
+      <tr>
+        <th>السائق</th><th>مجموع الطلبات</th><th>Target</th><th>العمولة</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <button class="btn" onclick="window.print()">طباعة</button>
+</section>
+
+<!-- النسخ الاحتياطي -->
+<section id="backup">
+  <h2>نسخ احتياطي واستيراد البيانات</h2>
+  <button onclick="exportData()" class="btn">طباعة البيانات</button>
+  <input type="file" id="importFile">
+  <button onclick="importData()" class="btn">استيراد البيانات</button>
+</section>
+
+<script>
+// ----------------- قسم الأقسام -----------------
+function showSection(id){
+  document.querySelectorAll('section').forEach(s=>s.style.display='none');
+  document.getElementById(id).style.display='block';
+  updateDashboard();
+  renderTargets();
+}
+
+// ----------------- البيانات -----------------
+let workers = JSON.parse(localStorage.getItem('workers')||'[]');
+let vehicles = JSON.parse(localStorage.getItem('vehicles')||'[]');
+let orders = JSON.parse(localStorage.getItem('orders')||'[]');
+let expenses = JSON.parse(localStorage.getItem('expenses')||'[]');
+
+// ----------- Render Workers -----------
+function renderWorkers(){
+  const tbody = document.querySelector('#workersTable tbody');
+  tbody.innerHTML='';
+  const today = new Date();
+  let alertMsg='';
+  workers.forEach((w,i)=>{
+    const cardDays=Math.ceil((new Date(w.cardExpiry)-today)/86400000);
+    const passportDays=Math.ceil((new Date(w.passportExpiry)-today)/86400000);
+    const licenseDays=Math.ceil((new Date(w.licenseExpiry)-today)/86400000);
+
+    if(cardDays<=30) alertMsg+=`انتباه: البطاقة المدنية للعامل ${w.name} ستنتهي خلال ${cardDays} يوم\n`;
+    if(passportDays<=30) alertMsg+=`انتباه: جواز السفر للعامل ${w.name} سينتهي خلال ${passportDays} يوم\n`;
+    if(licenseDays<=30) alertMsg+=`انتباه: رخصة القيادة للعامل ${w.name} ستنتهي خلال ${licenseDays} يوم\n`;
+
+    const tr=document.createElement('tr');
+    tr.className=(cardDays<=30||passportDays<=30||licenseDays<=30)?'highlight':'green';
+    tr.innerHTML=`
+      <td>${w.name}</td>
+      <td>${w.card}</td><td>${w.cardExpiry}</td><td>${cardDays}</td>
+      <td>${w.passport}</td><td>${w.passportExpiry}</td><td>${passportDays}</td>
+      <td>${w.license}</td><td>${w.licenseExpiry}</td><td>${licenseDays}</td>
+      <td>${w.nationality}</td><td>${w.salary}</td>
+      <td><button class="edit-btn" onclick="editWorker(${i})">تعديل</button></td>
+      <td><button onclick="deleteWorker(${i})">حذف</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('alerts').textContent=alertMsg;
+  localStorage.setItem('workers',JSON.stringify(workers));
+  updateDashboard();
+}
+
+// ----------- Edit Worker -----------
+function editWorker(i){
+  const w=workers[i];
+  const tbody=document.querySelector('#workersTable tbody');
+  const tr=tbody.children[i];
+  tr.innerHTML=`
+    <td><input value="${w.name}"></td>
+    <td><input value="${w.card}"></td>
+    <td><input type="date" value="${w.cardExpiry}"></td>
+    <td>${Math.ceil((new Date(w.cardExpiry)-new Date())/86400000)}</td>
+    <td><input value="${w.passport}"></td>
+    <td><input type="date" value="${w.passportExpiry}"></td>
+    <td>${Math.ceil((new Date(w.passportExpiry)-new Date())/86400000)}</td>
+    <td><input value="${w.license}"></td>
+    <td><input type="date" value="${w.licenseExpiry}"></td>
+    <td>${Math.ceil((new Date(w.licenseExpiry)-new Date())/86400000)}</td>
+    <td><input value="${w.nationality}"></td>
+    <td><input type="number" value="${w.salary}"></td>
+    <td colspan="2"><button class="save-btn" onclick="saveWorker(${i})">حفظ</button></td>`;
+}
+
+// ----------- Save Worker -----------
+function saveWorker(i){
+  const tbody=document.querySelector('#workersTable tbody');
+  const tr=tbody.children[i];
+  const inputs=tr.querySelectorAll('input');
+  workers[i]={
+    name:inputs[0].value,
+    card:inputs[1].value,
+    cardExpiry:inputs[2].value,
+    passport:inputs[3].value,
+    passportExpiry:inputs[4].value,
+    license:inputs[5].value,
+    licenseExpiry:inputs[6].value,
+    nationality:inputs[7].value,
+    salary:Number(inputs[8].value)
+  };
+  renderWorkers();
+}
+
+// ----------- Delete Worker -----------
+function deleteWorker(i){ workers.splice(i,1); renderWorkers(); }
+
+// ----------- Forms -----------
+document.getElementById('workerForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  workers.push({
+    name:document.getElementById('workerName').value,
+    card:document.getElementById('workerCard').value,
+    cardExpiry:document.getElementById('workerCardExpiry').value,
+    passport:document.getElementById('workerPassport').value,
+    passportExpiry:document.getElementById('workerPassportExpiry').value,
+    license:document.getElementById('workerLicense').value,
+    licenseExpiry:document.getElementById('workerLicenseExpiry').value,
+    nationality:document.getElementById('workerNationality').value,
+    salary:Number(document.getElementById('workerSalary').value)
+  });
+  e.target.reset();
+  renderWorkers();
+});
+
+// ---------- Render Targets ----------
+function renderTargets(){
+  const tbody=document.querySelector('#targetsTable tbody');
+  tbody.innerHTML='';
+  workers.forEach(w=>{
+    const totalOrders=orders.filter(o=>o.worker===w.name).reduce((sum,o)=>sum+o.value,0);
+    let target=0, bonus=0; // القيم سيتم تعديلها لاحقًا حسب شروطك
+    tbody.innerHTML+=`<tr>
+      <td>${w.name}</td><td>${totalOrders}</td><td>${target}</td><td>${bonus}</td>
+    </tr>`;
+  });
+}
+
+// ---------- Dashboard / الرئيسية ----------
+function updateDashboard(){
+  const totalIncome=orders.reduce((sum,o)=>sum+o.value,0);
+  const totalExpenses=expenses.reduce((sum,ex)=>sum+ex.amount,0);
+  document.getElementById('totalIncome').textContent=totalIncome;
+  document.getElementById('totalExpenses').textContent=totalExpenses;
+  document.getElementById('netProfit').textContent=totalIncome-totalExpenses;
+  document.getElementById('totalWorkers').textContent=workers.length;
+  document.getElementById('totalVehicles').textContent=vehicles.length;
+}
+
+// ---------- Backup ----------
+function exportData(){
+  const data={workers,vehicles,orders,expenses};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='backup.json';
+  a.click();
+}
+function importData(){
+  const file=document.getElementById('importFile').files[0];
+  if(file){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const data=JSON.parse(e.target.result);
+      workers=data.workers||[];
+      vehicles=data.vehicles||[];
+      orders=data.orders||[];
+      expenses=data.expenses||[];
+      renderWorkers(); renderTargets(); updateDashboard();
+    };
+    reader.readAsText(file);
+  }
+}
+
+// ---------- Init ----------
+renderWorkers(); showSection('home');
+</script>
+
+</body>
+</html>
